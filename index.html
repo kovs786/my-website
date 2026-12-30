@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой первый сайт</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        html {
+            --cyan: #22d3ee;
+            --violet: #c084fc;
+            --header-space: 112px;
+            scroll-padding-top: var(--header-space);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: #080810;
+            color: #faf7ff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        :focus-visible { outline: 2px solid var(--cyan); outline-offset: 5px; }
+
+        /* Панель остаётся на экране при прокрутке. */
+        header {
+            position: fixed;
+            z-index: 1;
+            inset: 24px 0 auto;
+            margin: auto;
+            width: min(1120px, 92%);
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(24, 17, 40, 0.74);
+            border: 1px solid #c084fc44;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px #03010e55, inset 0 1px #ffffff08;
+            -webkit-backdrop-filter: blur(18px);
+            backdrop-filter: blur(18px);
+        }
+
+        .logo, nav { display: flex; align-items: center; }
+        .logo { gap: 12px; font-size: 25px; font-weight: bold; }
+        .logo svg { color: var(--cyan); filter: drop-shadow(0 0 7px #22d3ee66); }
+        nav { gap: clamp(24px, 3vw, 48px); }
+        nav a {
+            position: relative;
+            padding: 26px 0;
+            color: #d3cbdf;
+            transition: color 0.2s;
+        }
+
+        nav a:hover, nav a[aria-current] { color: var(--cyan); }
+        nav a[aria-current]::after {
+            content: "";
+            position: absolute;
+            inset: auto 10% 12px;
+            height: 2px;
+            background: var(--cyan);
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--cyan);
+        }
+
+        /* Общий фон между градиентами секций и содержимым страницы. */
+        main { isolation: isolate; }
+        #particles {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            mask-image: radial-gradient(ellipse min(78vw, 610px) min(43vh, 350px) at 50% 55%,
+                transparent 20%, #0002 55%, black 100%);
+        }
+
+        section {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 72px 20px;
+            min-height: calc(100svh - var(--header-space));
+        }
+
+        section::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -3;
+            background: radial-gradient(ellipse at center, #251130, #080810 72%);
+        }
+
+        #home {
+            min-height: 100vh;
+            min-height: 100svh;
+            padding-top: calc(var(--header-space) + 32px);
+        }
+
+        #home::before {
+            background: radial-gradient(ellipse at center, #3f1039 0%, #1c0c2b 40%, #080810 78%);
+        }
+
+        #waves {
+            position: absolute;
+            z-index: -2;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        h1, h2 { margin: 0; letter-spacing: -0.035em; }
+        h1 { font-size: clamp(36px, 7vw, 88px); }
+        h1 span, h2 { color: var(--violet); text-shadow: 0 0 30px #a855f7aa; }
+        h2 { font-size: clamp(36px, 5vw, 60px); }
+        h3 { margin: 26px 0 0; font-size: 24px; }
+        p {
+            max-width: 550px;
+            margin: 20px 0 34px;
+            color: #cec4dc;
+            font-size: clamp(17px, 2vw, 21px);
+            line-height: 1.55;
+        }
+
+        button {
+            padding: 16px 34px;
+            background: #15102799;
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            color: #ff71cb;
+            cursor: pointer;
+            font: bold 16px Arial, sans-serif;
+            box-shadow: 0 0 22px #22d3ee24, inset 0 0 16px #22d3ee0d;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #20103f;
+            color: white;
+            box-shadow: 0 0 30px #22d3ee88;
+        }
+
+        .next { color: var(--cyan); padding: 12px; }
+        .next:hover { text-decoration: underline; }
+
+        /* Карточки проектов */
+        #projects { padding-block: clamp(32px, 6vh, 72px); }
+        .project-grid {
+            display: grid;
+            width: min(1120px, 100%);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+            margin: 44px 0 28px;
+        }
+
+        .project-card {
+            --accent: 84 228 255;
+            position: relative;
+            overflow: hidden;
+            padding: 0 12px 26px;
+            border: 1px solid rgb(var(--accent) / 0.58);
+            border-radius: 22px;
+            background:
+                radial-gradient(ellipse at 50% 24%, rgb(var(--accent) / 0.16), transparent 58%),
+                linear-gradient(145deg, #ffffff0f, transparent 48%), #110f20a8;
+            box-shadow: inset 0 1px 14px rgb(var(--accent) / 0.08),
+                        0 0 20px rgb(var(--accent) / 0.09);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+
+        .project-card:nth-child(2) { --accent: 188 144 255; }
+        .project-card:nth-child(3) { --accent: 255 118 201; }
+        .project-card:nth-child(4) { --accent: 87 243 192; }
+
+        .project-art {
+            display: block;
+            margin: 0 auto;
+            width: 100%;
+            height: 154px;
+            color: rgb(var(--accent));
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 0 6px rgb(var(--accent) / 0.6));
+            transition: transform 0.4s ease;
+        }
+
+        .project-card h3 { margin: 0; letter-spacing: -0.02em; }
+        .project-card p { margin: 8px 0 22px; font-size: 15px; }
+        .project-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 14px;
+            font-size: 13px;
+            color: rgb(var(--accent));
+            background: rgb(var(--accent) / 0.07);
+            border: 1px solid rgb(var(--accent) / 0.26);
+            border-radius: 24px;
+        }
+        .project-status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        @media (hover: hover) {
+            .project-card:hover {
+                transform: translateY(-7px);
+                border-color: rgb(var(--accent));
+                box-shadow: inset 0 0 24px rgb(var(--accent) / 0.12),
+                            0 8px 32px rgb(var(--accent) / 0.23);
+            }
+            .project-card:hover .project-art { transform: scale(1.09); }
+        }
+
+        @media (max-width: 1023px) {
+            .project-grid { max-width: 720px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .project-art { height: 130px; }
+        }
+        @media (max-width: 560px) {
+            .project-grid { max-width: 380px; grid-template-columns: 1fr; margin-top: 32px; }
+        }
+
+        #contacts::before { background: radial-gradient(ellipse at center, #102436, #080810 72%); }
+        #copy-status { margin-top: 16px; min-height: 2.5em; color: var(--cyan); }
+
+        @media (max-width: 700px) {
+            html { --header-space: 124px; }
+            header { top: 12px; width: 95%; flex-direction: column; padding: 12px 12px 0; }
+            .logo { font-size: 21px; gap: 8px; }
+            nav { width: 100%; justify-content: space-around; gap: 4px; }
+            nav a { font-size: clamp(12px, 3.5vw, 16px); padding: 15px 0; }
+            nav a[aria-current]::after { bottom: 6px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            button, nav a, .project-card, .project-art { transition: none; }
+            .project-card:hover, .project-card:hover .project-art { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a class="logo" href="#home" aria-label="jwl66 — Главная">
+            <svg width="35" height="28" viewBox="0 0 36 28" fill="none"
+                 stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                 stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 6 2 14l8 8M26 6l8 8-8 8"/>
+                <path d="M21 2 15 26" stroke="#c084fc"/>
+            </svg>
+            jwl66
+        </a>
+        <nav aria-label="Основная навигация">
+            <a href="#home" aria-current="location">Главная</a>
+            <a href="#about">Обо мне</a>
+            <a href="#projects">Проекты</a>
+            <a href="#contacts">Контакты</a>
+        </nav>
+    </header>
+    <main>
+        <canvas id="particles" aria-hidden="true"></canvas>
+        <section id="home">
+            <canvas id="waves" aria-hidden="true"></canvas>
+            <h1>Привет, я <span>jwl66</span></h1>
+            <p>Будущий разработчик. Создаю будущее.</p>
+            <button onclick="alert('Добро пожаловать!')">Начать путешествие</button>
+        </section>
+
+        <section id="about">
+            <h2>Обо мне</h2>
+            <p>Я jwl66. Учусь создавать сайты. На этой странице экспериментирую с цветом, неоновым свечением и анимацией на CSS.</p>
+            <a class="next" href="#projects">Мои проекты ↓</a>
+        </section>
+
+        <section id="projects" aria-labelledby="projects-title">
+            <h2 id="projects-title">Мои проекты</h2>
+            <div class="project-grid">
+                <article class="project-card">
+                    <svg class="project-art" viewBox="0 0 220 150" aria-hidden="true">
+                        <g transform="rotate(-28 110 75)" fill="currentColor" fill-opacity=".12">
+                            <path d="M85 69h50v12H85zM57 69h-6v12h6M163 69h6v12h-6"/>
+                            <rect x="57" y="55" width="12" height="40" rx="4"/>
+                            <rect x="69" y="46" width="16" height="58" rx="5"/>
+                            <rect x="135" y="46" width="16" height="58" rx="5"/>
+                            <rect x="151" y="55" width="12" height="40" rx="4"/>
+                            <path d="M101 78l4-6m1 6 4-6m1 6 4-6m1 6 4-6" opacity=".6"/>
+                        </g>
+                        <path d="M56 40h10m-5-5v10M162 101h7m-3.5-3.5v7"/>
+                    </svg>
+                    <h3>Gym Plan</h3>
+                    <p>План тренировок в зале</p>
+                    <span class="project-status" lang="en">Coming soon</span>
+                </article>
+                <article class="project-card">
+                    <svg class="project-art" viewBox="0 0 220 150" aria-hidden="true">
+                        <circle cx="110" cy="75" r="44" stroke-dasharray="1 6" opacity=".55"/>
+                        <path d="M82 51a37 37 0 0 1 56 0M82 99a37 37 0 0 0 56 0" opacity=".7"/>
+                        <path d="M38 75h14m116 0h14M60 69v12m100-12v12M70 62v26m80-26v26M80 68v14m60-14v14M90 56v38m40-38v38M100 48v54m20-44v34M110 64v22" stroke-width="4"/>
+                    </svg>
+                    <h3>Pulse</h3>
+                    <p>Музыкальный плеер</p>
+                    <span class="project-status" lang="en">Coming soon</span>
+                </article>
+                <article class="project-card">
+                    <svg class="project-art" viewBox="0 0 220 150" aria-hidden="true">
+                        <g fill="currentColor" fill-opacity=".1">
+                            <path d="m60 94 18-9 32 16 32-16 18 9-50 25z"/>
+                            <path d="m60 75 18-9 32 16 32-16 18 9-50 25z"/>
+                            <path d="m60 56 50-25 50 25-50 25z" fill-opacity=".23"/>
+                        </g>
+                        <path d="m86 56 24-12 24 12-24 12zM110 32v12m0 24v12" opacity=".65"/>
+                        <path d="M51 40h8m-4-4v8M163 106h11m-5.5-5.5v11"/>
+                    </svg>
+                    <h3>Prism</h3>
+                    <p>Генератор палитр</p>
+                    <span class="project-status" lang="en">Coming soon</span>
+                </article>
+                <article class="project-card">
+                    <svg class="project-art" viewBox="0 0 220 150" aria-hidden="true">
+                        <g transform="rotate(-10 110 75)">
+                            <path d="M86 46h48q19 0 23 19l7 32c3 17-11 23-22 11l-13-15H91l-13 15c-11 12-25 6-22-11l7-32q4-19 23-19z" fill="currentColor" fill-opacity=".08"/>
+                            <path d="M76 70h20M86 60v20" stroke-width="5"/>
+                            <circle cx="128" cy="74" r="4"/>
+                            <circle cx="141" cy="64" r="4" fill="currentColor"/>
+                            <path d="M105 82h10M110 46v-6q0-9 9-9h9" opacity=".7"/>
+                        </g>
+                        <path d="M47 61h9m-4.5-4.5v9M168 38h7m-3.5-3.5v7"/>
+                    </svg>
+                    <h3>Arcade</h3>
+                    <p>Коллекция мини-игр</p>
+                    <span class="project-status" lang="en">Coming soon</span>
+                </article>
+            </div>
+            <a class="next" href="#home">К началу страницы ↑</a>
+        </section>
+
+        <section id="contacts">
+            <h2>Контакты</h2>
+            <p>Мой никнейм — <strong id="nickname">jwl66</strong></p>
+            <button id="copy">Скопировать никнейм</button>
+            <span id="copy-status" role="status"></span>
+        </section>
+    </main>
+    <script>
+        // Подсвечиваем текущий раздел и при переходе по ссылке, и при прокрутке.
+        const links = document.querySelectorAll('nav a');
+        const sections = document.querySelectorAll('main section');
+        function updateNavigation() {
+            let current = sections[0];
+            for (const section of sections) {
+                if (section.getBoundingClientRect().top <= innerHeight / 2) current = section;
+            }
+            for (const link of links) {
+                if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'location');
+                else link.removeAttribute('aria-current');
+            }
+        }
+        window.addEventListener('scroll', updateNavigation, { passive: true });
+        window.addEventListener('resize', updateNavigation);
+        updateNavigation();
+
+        document.querySelector('#copy').addEventListener('click', async () => {
+            const nickname = document.querySelector('#nickname');
+            const status = document.querySelector('#copy-status');
+            try {
+                await navigator.clipboard.writeText(nickname.textContent);
+                status.textContent = 'Никнейм скопирован!';
+            } catch {
+                window.getSelection().selectAllChildren(nickname);
+                status.textContent = 'Никнейм выделен. Скопируй его вручную.';
+            }
+        });
+
+        // Статичный фон главной секции. Перерисовываем только при изменении размера.
+        const canvas = document.querySelector('#waves');
+        function drawWaves() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const scale = Math.min(devicePixelRatio, 2);
+            canvas.width = w * scale;
+            canvas.height = h * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+            const gradient = ctx.createLinearGradient(0, 0, w, 0);
+            gradient.addColorStop(0, '#a855f7');
+            gradient.addColorStop(0.32, '#ff40bd');
+            gradient.addColorStop(0.62, '#994bff');
+            gradient.addColorStop(1, '#22d3ee');
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = 0.85;
+            for (let i = 0; i <= 42; i++) {
+                const t = i / 42;
+                ctx.globalAlpha = 0.12 + 0.45 * (1 - t) ** 3;
+                ctx.beginPath();
+                ctx.moveTo(0, h * (0.63 + 0.27 * t));
+                ctx.bezierCurveTo(w * 0.24, h * (0.61 + 0.46 * t),
+                    w * 0.29, h * (1.13 - 0.35 * t), w * 0.56, h * (0.89 - 0.02 * t));
+                ctx.bezierCurveTo(w * 0.73, h * (0.74 + 0.07 * t),
+                    w * 0.87, h * (0.99 - 0.47 * t), w, h * (0.57 + 0.24 * t));
+                ctx.stroke();
+            }
+        }
+        new ResizeObserver(drawWaves).observe(canvas);
+
+        // Неоновые частицы на всех секциях.
+        const sky = document.querySelector('#particles');
+        const ctx = sky.getContext('2d');
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+        const colors = ['#52eaff', '#c084fc', '#f472cf'];
+        const particles = [];
+        let width, height, reach, frame, lastTime;
+
+        function resizeSky() {
+            const scale = Math.min(devicePixelRatio, 2);
+            width = sky.clientWidth;
+            height = sky.clientHeight;
+            sky.width = width * scale;
+            sky.height = height * scale;
+            ctx.scale(scale, scale);
+
+            const count = Math.min(130, Math.max(32, Math.round(width * height / 11500)));
+            reach = Math.min(210, Math.sqrt(width * height / count) * 1.55);
+            // Координаты хранятся как доли ширины и высоты, чтобы при повороте
+            // экрана частицы сохранили свои относительные позиции.
+            while (particles.length < count) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 5 + Math.random() * 7;
+                particles.push({
+                    x: Math.random(), y: Math.random(),
+                    vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+                    radius: 1 + Math.random() * 1.4,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+            particles.length = count;
+            drawParticles(0);
+        }
+
+        function drawParticles(seconds) {
+            ctx.clearRect(0, 0, width, height);
+            for (const p of particles) {
+                p.x += p.vx * seconds / width;
+                p.y += p.vy * seconds / height;
+                if (p.x < 0 || p.x > 1) p.vx *= -1;
+                if (p.y < 0 || p.y > 1) p.vy *= -1;
+            }
+
+            // Чем дальше друг от друга точки, тем прозрачнее линия.
+            for (let i = 0; i < particles.length; i++) {
+                const a = particles[i];
+                ctx.strokeStyle = a.color;
+                for (let j = i + 1; j < particles.length; j++) {
+                    const b = particles[j];
+                    const dx = (a.x - b.x) * width;
+                    const dy = (a.y - b.y) * height;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance >= reach) continue;
+                    ctx.globalAlpha = 0.38 * (1 - distance / reach);
+                    ctx.beginPath();
+                    ctx.moveTo(a.x * width, a.y * height);
+                    ctx.lineTo(b.x * width, b.y * height);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.globalAlpha = 0.85;
+            ctx.shadowBlur = 9;
+            for (const p of particles) {
+                ctx.fillStyle = ctx.shadowColor = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x * width, p.y * height, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+        }
+
+        function animate(time) {
+            const elapsed = time - lastTime;
+            if (elapsed >= 1000 / 30 - 1) {
+                drawParticles(Math.min(elapsed, 100) / 1000);
+                lastTime = time;
+            }
+            frame = requestAnimationFrame(animate);
+        }
+
+        function updateAnimation() {
+            cancelAnimationFrame(frame);
+            if (document.hidden || reducedMotion.matches) return;
+            lastTime = performance.now();
+            frame = requestAnimationFrame(animate);
+        }
+
+        new ResizeObserver(resizeSky).observe(sky);
+        document.addEventListener('visibilitychange', updateAnimation);
+        reducedMotion.addEventListener('change', updateAnimation);
+        updateAnimation();
+    </script>
+</body>
+</html>
